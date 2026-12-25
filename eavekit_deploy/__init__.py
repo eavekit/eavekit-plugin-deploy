@@ -16,7 +16,9 @@ class Deploy(Plugin):
     name = "deploy"
     title = "网站上线"
     protocol = "0.1"
-    version = "0.1.1"
+    version = "0.1.2"
+    project = "eavekit/eavekit-plugin-deploy"
+    suggests = ("eavekit/eavekit-plugin-publish >=0.2,<0.3",)
     needs = ("step_up",)
     uses = ("github",)
     metadata = store.meta
