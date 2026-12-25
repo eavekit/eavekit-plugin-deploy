@@ -24,4 +24,6 @@
 [data-plugin="deploy"] .good { color: var(--good, light-dark(#1d6b3a, #8fd6a5)) }
 [data-plugin="deploy"] .none { color: var(--quiet) }
 [data-plugin="deploy"] :is(.wrong, .said):empty { margin: 0 }
+[data-plugin="deploy"] .asks { margin: 0 0 16px; padding: 0 14px; border: 2px solid var(--sun, #b93520); border-radius: var(--round, 6px) }
+[data-plugin="deploy"] .asks li:first-child { border-top: 0 }
 }
