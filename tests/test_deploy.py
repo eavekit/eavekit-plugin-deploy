@@ -3,6 +3,7 @@ import os
 import subprocess
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -79,6 +80,18 @@ def test_up_and_back(place):
     got = place.round()
     assert got["job"]["state"] == "failed" and "没有更早的" in got["job"]["text"] and place.page() == "a"
     assert list((place.folder / "out").iterdir()) == []
+
+
+def test_starts_right_after_the_click(place):
+    """点了上线，不等定时任务就开始下载。"""
+    a = place.hub.add("a")
+    place.deploy.work()
+    del place.kit.plugins[0].after  # 放回真的那一份
+    assert place.up(a).status_code == 200
+    until = time.monotonic() + 10
+    while (state := place.look()["job"]["state"]) == "fetch" and time.monotonic() < until:
+        time.sleep(0.05)
+    assert state == "asked"
 
 
 def test_token_stays_with_github(place):

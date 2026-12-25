@@ -1,5 +1,7 @@
-// 网站上线的前端：只有逻辑，页面由站点写。菜单由站点传进来
-export const deployPlugin = ({ menus = [] } = {}) => ({ name: 'deploy', protocol: '0.1', requires: [], menus })
+// 网站上线的前端：只有逻辑，页面由站点写。界面上的几块由站点传进来
+import { definePlugin } from 'eavekit-web'
+
+export const deployPlugin = ({ blocks = [] } = {}) => definePlugin({ name: 'deploy', protocol: '0.1', blocks })
 
 const BUSY = ['fetch', 'asked']
 

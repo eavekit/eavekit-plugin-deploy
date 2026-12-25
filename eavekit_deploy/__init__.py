@@ -17,7 +17,7 @@ class Deploy(Plugin):
     title = "网站上线"
     tags = ("网站",)
     protocol = "0.1"
-    version = "0.1.5"
+    version = "0.1.6"
     project = "eavekit/eavekit-plugin-deploy"
     suggests = ("eavekit/eavekit-plugin-publish >=0.2,<0.3",)
     needs = ("step_up",)
@@ -38,9 +38,8 @@ class Deploy(Plugin):
         self.kit, self.deploy = kit, service.Deploy(kit)
 
     def soon(self, db):
-        """马上叫醒定时任务。不在这里直接做：下载慢，会堵住别的插件提交后的事。旧框架没有 wake，就等下一分钟。"""
-        if wake := getattr(self.kit, "wake", None):
-            wake("网站上线")
+        """马上叫醒定时任务。不在这里直接做：下载慢，会堵住别的插件提交后的事。"""
+        self.kit.wake("网站上线")
 
     def work(self, db):
         self.kit.host.release(db)  # 下载要好一会儿，先把数据库连接还掉
@@ -56,7 +55,7 @@ class Deploy(Plugin):
             host.step_up(db, request, me, "换网站")
             self.deploy.start(db, what, commit)
             host.audit(db, me, f"deploy.{what}", commit[:7])
-            self.kit.emit("deploy.asked", db)
+            self.kit.after(db, "deploy.asked")
             db.commit()
             return self.deploy.look(db)
 
