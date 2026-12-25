@@ -1,3 +1,5 @@
+<img src="docs/banner.svg" width="100%" alt="网站上线：点一下换上，不好就退回">
+
 # 网站上线
 
 ## 做什么
