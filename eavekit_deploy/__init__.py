@@ -16,7 +16,7 @@ class Deploy(Plugin):
     name = "deploy"
     title = "网站上线"
     protocol = "0.1"
-    version = "0.1.0"
+    version = "0.1.1"
     needs = ("step_up",)
     uses = ("github",)
     metadata = store.meta
