@@ -26,6 +26,8 @@ kit = Kit(Site(), [Publish(), Deploy()])
 
 `deploy_out` 和 `deploy_status` 都填了才开。不要它：从清单里去掉，重启。
 
+页面用现成的：`import deploy from 'eavekit-deploy-web/page.js'`，把 `deploy(host)` 放进 `createKit` 的 `plugins`。装了插件管理的站点，在后台装上就有。
+
 ### 仓库这边
 
 每次做好就建一个 Release：
@@ -51,6 +53,7 @@ kit = Kit(Site(), [Publish(), Deploy()])
 ## 依赖
 
 - 一起装更好：[发布](https://github.com/eavekit/eavekit-plugin-publish)。
+
 要站点提供 `step_up`：上线和退回之前要最近验证过身份。
 
 用能力 `github`，由发布插件提供：`repo`、`api`、`token()`、`call(方法, 路径)`。没有它就看不到新做好的，退回还能用。令牌只要“内容”这一项的读权限，下载跳到别的域名时不带令牌。
@@ -96,6 +99,10 @@ kit = Kit(Site(), [Publish(), Deploy()])
 去掉插件后网站照常，用原来的办法上线。服务器上那条定时任务要自己删。不再要了，先备份，再删 `deploy_job` 表。
 
 ## 升级记录
+
+### 0.1.3
+
+后台有现成的一页：新做好的点一下换上，也能退回上一版。没有升级步骤，能直接退回 0.1.2。
 
 ### 0.1.2
 
