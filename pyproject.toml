@@ -1,7 +1,7 @@
 [project]
 name = "eavekit-deploy"
-version = "0.1.4+eave"  # 发版改这里、插件类里的 version、web/package.json 和升级记录，测试会核对四处一样
-description = "网站上线：在后台点一下换上新做好的网站，也能退回上一版"
+version = "0.1.5+eave"  # 发版改这里、插件类里的 version、web/package.json 和升级记录，测试会核对四处一样
+description = "网站做好了，在后台点一下换上，也能退回上一版"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["eavekit>=0.1.10,<0.2"]

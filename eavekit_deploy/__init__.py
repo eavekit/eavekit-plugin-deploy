@@ -15,8 +15,9 @@ class Up(BaseModel):
 class Deploy(Plugin):
     name = "deploy"
     title = "网站上线"
+    tags = ("网站",)
     protocol = "0.1"
-    version = "0.1.4"
+    version = "0.1.5"
     project = "eavekit/eavekit-plugin-deploy"
     suggests = ("eavekit/eavekit-plugin-publish >=0.2,<0.3",)
     needs = ("step_up",)
