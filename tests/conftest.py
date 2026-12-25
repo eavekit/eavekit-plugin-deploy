@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import QueuePool
 
-from eavekit_example import Example
+from eavekit_deploy import Deploy
 
 PG = os.environ.get("EAVEKIT_TEST_DB")
 
@@ -22,10 +22,12 @@ class Me:
 class Site(Host):
     """请求头 x-can 写着有哪些权限，不带就是没登录。"""
 
+    capabilities = frozenset({"step_up"})
+
     def __init__(self, folder):
         # 只有一个连接：一个请求占了两个就会卡住，测试里马上能发现
         self.eng = create_engine(PG or f"sqlite:///{folder}/t.db", poolclass=QueuePool, pool_size=1, max_overflow=0, pool_timeout=3)
-        self.stored = {}
+        self.stored, self.sent = {}, []
         if PG:
             with self.eng.begin() as c:
                 c.execute(text("DROP SCHEMA public CASCADE"))
@@ -54,8 +56,18 @@ class Site(Host):
 
         return Depends(who)
 
+    def step_up(self, db, request, user, what):
+        if request.headers.get("x-old"):
+            raise HTTPException(428)
+
     def can(self, user, perm):
         return True
+
+    def who_can(self, db, perm):
+        return [1] if perm == "deploy:manage" else []
+
+    def notify(self, db, user_ids, kind, title, body="", link=""):
+        self.sent.append((list(user_ids), title, body))
 
     def setting(self, key, default=None):
         return self.stored.get(key, default)
@@ -70,7 +82,7 @@ def site(tmp_path):
 
 @pytest.fixture
 def kit(site):
-    it = Kit(site, [Example()])
+    it = Kit(site, [Deploy()])
     it.prepare()
     it.start()
     yield it
@@ -81,4 +93,4 @@ def kit(site):
 def client(kit):
     app = FastAPI()
     app.include_router(kit.router())
-    return TestClient(app, headers={"x-can": "example:edit"})
+    return TestClient(app, headers={"x-can": "deploy:manage"})

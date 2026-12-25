@@ -1,8 +1,6 @@
-<img src="docs/banner.svg" width="100%" alt="插件模板：新插件，从这里搬进来">
+# 网站上线
 
-# 示例
-
-屋檐 EaveKit 的一个插件。做什么、怎么装、有哪些设置，都在 [eavekit_example/README.md](eavekit_example/README.md)。
+屋檐 EaveKit 的一个插件。做什么、怎么装、有哪些设置，都在 [eavekit_deploy/README.md](eavekit_deploy/README.md)。
 
 ## 开发
 
