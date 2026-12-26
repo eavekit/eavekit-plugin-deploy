@@ -60,19 +60,19 @@ class Deploy:
     def start(self, db, what: str, commit: str = "") -> str:
         """记下要做的，不提交。已经有一件在做就不让。"""
         if not self.on:
-            raise Refuse("还没设好上线用的文件夹", 422)
+            raise Refuse("未配置上线文件夹", 422)
         title = ""
         if what == "up":
             build = next((b for b in self.builds or () if b.commit == commit), None)
             if not build:
-                raise Refuse("没有这一版的包，刷新看看", 404)
+                raise Refuse("找不到此版本的网站包，请刷新后重试", 404)
             title = build.title
         jid = secrets.token_hex(6)
         try:
             with db.begin_nested():
                 db.execute(insert(job).values(id=jid, what=what, commit=commit, title=title, state="fetch", text="", place="", tries=0, at=now_ms(), turn=1))
         except IntegrityError:
-            raise Refuse("上一次还没做完", 409) from None
+            raise Refuse("上一次操作尚未完成", 409) from None
         return jid
 
     # ---------- 后台做的 ----------
@@ -106,13 +106,13 @@ class Deploy:
         head, _, text = self._said("answer").partition("\n")
         if head.split(" ")[0] == it.id:
             good = head == f"{it.id} ok"
-            self._mark(it, state="done" if good else "failed", text=text[:300] or ("" if good else "服务器没有换成"), place=self._said("now")[:200] if good else "")
+            self._mark(it, state="done" if good else "failed", text=text[:300] or ("" if good else "服务器切换版本失败"), place=self._said("now")[:200] if good else "")
             self._clear()
         elif it.at < now_ms() - LONG and self._take_back():
-            self._mark(it, state="failed", text="服务器一直没来换，看看那条定时任务在不在跑")
+            self._mark(it, state="failed", text="服务器长时间未处理，请检查定时任务")
             self._clear()
         elif it.at < now_ms() - 6 * LONG:  # 条子拿走了却一直没回话
-            self._mark(it, state="failed", text="服务器拿走了条子，但没说换没换成，看看线上是哪一版")
+            self._mark(it, state="failed", text="服务器已收到请求，但未返回结果，请检查线上版本")
             self._clear()
 
     def _take_back(self) -> bool:
@@ -137,7 +137,7 @@ class Deploy:
                     self._refresh()
                 build = next((b for b in self.builds or () if b.commit == it.commit), None)
                 if not build:
-                    raise Stuck("仓库里找不到这一版的包了")
+                    raise Stuck("仓库中已找不到此版本的网站包")
                 file = fetch(self._github(), build, self.out)
             # 先记下再留条子：反过来的话，断在中间会再留一次，网站就被换两遍
             if not self._mark(it, state="asked", text="", at=now_ms()):
@@ -147,20 +147,20 @@ class Deploy:
             os.replace(part, self.out / "ask")
         except Exception as e:  # GitHub 那边抛的是发布插件自己的错，文字也能给人看
             log.warning("上线没成：%s", type(e).__name__)
-            text = str(e) if isinstance(e, Stuck) or hasattr(e, "status") else "放不进上线用的文件夹" if isinstance(e, OSError) else "出错了，看看日志"
+            text = str(e) if isinstance(e, Stuck) or hasattr(e, "status") else "无法写入上线文件夹" if isinstance(e, OSError) else "发生错误，请查看日志"
             now = self._current("asked") or it  # 已经记成留了条子、却没放进去
             self._mark(now, tries=it.tries + 1, text=text[:300], state="failed" if it.tries + 1 >= TRIES else "fetch")
 
     def _github(self):
         if not (github := self.kit.service("github")):
-            raise Stuck("没有连着的 GitHub 仓库")
+            raise Stuck("未连接 GitHub 仓库")
         return github
 
     def _refresh(self) -> None:
         try:
             self.builds, self.trouble = listed(self._github().call("GET", "/releases?per_page=30")), ""
         except Exception as e:
-            self.trouble = str(e) if isinstance(e, Stuck) or hasattr(e, "status") else "看不了仓库里做好的包"
+            self.trouble = str(e) if isinstance(e, Stuck) or hasattr(e, "status") else "无法读取仓库中的网站包"
             log.warning("没看到新做好的包：%s", type(e).__name__)
             return
         if self.builds and self.kit.host.setting("deploy_auto"):
@@ -184,5 +184,5 @@ class Deploy:
 
     def checks(self, db) -> dict[str, str]:
         last = db.execute(select(job).where(job.c.ended.is_not(None)).order_by(job.c.at.desc()).limit(1)).first()
-        found = {"deploy job": f"网站{'上线' if last.what == 'up' else '退回'}没成：{last.text}"} if last and last.state == "failed" else {}
-        return found | ({"deploy shelf": f"看不到新做好的网站：{self.trouble}"} if self.trouble else {})
+        found = {"deploy job": f"网站{'上线' if last.what == 'up' else '回退'}失败：{last.text}"} if last and last.state == "failed" else {}
+        return found | ({"deploy shelf": f"无法获取新构建的网站：{self.trouble}"} if self.trouble else {})

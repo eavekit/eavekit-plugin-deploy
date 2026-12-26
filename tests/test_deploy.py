@@ -117,10 +117,10 @@ def test_wrong_bytes_never_reach_the_server(place):
     for _ in range(3):
         place.deploy.work()
     job = place.look()["job"]
-    assert job["state"] == "failed" and "对不上" in job["text"]
+    assert job["state"] == "failed" and "不一致" in job["text"]
     assert not list((place.folder / "out").iterdir())
     with place.site.session() as db:
-        assert "对不上" in place.kit.plugins[0].checks(db)["deploy job"]
+        assert "不一致" in place.kit.plugins[0].checks(db)["deploy job"]
 
 
 def test_broken_download_tries_again(place):
@@ -167,7 +167,7 @@ def test_taken_but_no_answer(place):
     assert place.look()["job"]["state"] == "asked"  # 可能正在换，不能说没成
     place.older(60)
     place.deploy.work()
-    assert "没说" in place.look()["job"]["text"]
+    assert "未返回结果" in place.look()["job"]["text"]
 
 
 def test_auto(place):

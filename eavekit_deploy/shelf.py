@@ -57,16 +57,16 @@ def _open(github, asset: int):
         to = e.headers.get("Location", "")
         e.close()
         if e.code not in (301, 302, 303, 307, 308) or urlsplit(to).scheme not in ("https", urlsplit(github.api).scheme):
-            raise Stuck(f"GitHub 不给这个包，回了 {e.code}") from None
+            raise Stuck(f"GitHub 拒绝下载网站包，状态码 {e.code}") from None
         return stay.open(urllib.request.Request(to, headers={"User-Agent": "eavekit-deploy"}), timeout=30)
 
 
 def fetch(github, build: Build, folder: Path) -> str:
     """下载到 folder，哈希对上才算数，返回文件名。以前下的都清掉。"""
     if not build.digest.startswith("sha256:"):
-        raise Stuck("这个包没有哈希，不能核对")
+        raise Stuck("网站包缺少哈希，无法校验")
     if build.size > MOST or build.size * 1.2 > shutil.disk_usage(folder).free:
-        raise Stuck("包太大，或者硬盘放不下")
+        raise Stuck("网站包过大或磁盘空间不足")
     for old in (*folder.glob("*.tar.gz"), *folder.glob("*.part")):
         old.unlink(missing_ok=True)
     part, done, got, end = folder / f"{build.commit}.part", hashlib.sha256(), 0, time.monotonic() + LONG
@@ -83,7 +83,7 @@ def fetch(github, build: Build, folder: Path) -> str:
         if got != build.size:
             raise Stuck("没下完就断了")
         if f"sha256:{done.hexdigest()}" != build.digest:
-            raise Stuck("下载到的和仓库里的对不上")
+            raise Stuck("下载的文件与仓库不一致")
         name = f"{build.commit}.tar.gz"
         os.replace(part, folder / name)
         return name
