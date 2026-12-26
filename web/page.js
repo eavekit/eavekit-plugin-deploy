@@ -8,7 +8,7 @@ export const createStore = host => {
   inZone(host)
   const saying = new Set()
   const ended = j => {
-    const text = j.state === 'failed' ? `没成：${j.text}` : j.what === 'up' ? '网站换上新的了' : '网站退回上一版了'
+    const text = j.state === 'failed' ? `失败：${j.text}` : j.what === 'up' ? '网站已上线' : '网站已回退到上一版本'
     if (host.say) host.say(text); else if (j.state !== 'failed') for (const say of saying) say(text)
   }
   const deploy = createDeploy(host, { reactive, ended })
@@ -18,34 +18,34 @@ export const createStore = host => {
 /** 做好了还没上线的，放在文章页上面这些地方。没有新的就不出现 */
 export const createFresh = (host, deploy = createStore(host)) => {
   const { s, busy, fresh } = deploy
-  return page('deploy', '新网站', {
+  return page('deploy', '网站更新', {
     small: true, load: deploy.load, fresh: true, every: 60e3, again: () => host.changed?.('/publish'), enter: k => deploy.enter(k.say), leave: k => deploy.leave(k.say),
     view: k => {
       const now = s.box.on && fresh(), { job } = s.box
-      if (s.box.on && busy()) return h('ul', { class: 'asks' }, k.row('job', job.what === 'up' ? '网站正在上线' : '网站正在退回', job.title || '上一版'))
-      if (now) return h('ul', { class: 'asks' }, k.row(now.commit, '新网站做好了', now.title, [k.main('上线', () => deploy.up(now.commit))]))
-      return !k.strip && k.none('线上已经是最新的')
+      if (s.box.on && busy()) return h('ul', { class: 'asks' }, k.row('job', job.what === 'up' ? '网站正在上线' : '网站正在回退', job.title || '上一版本'))
+      if (now) return h('ul', { class: 'asks' }, k.row(now.commit, '新版本待上线', now.title, [k.main('上线', () => deploy.up(now.commit))]))
+      return !k.strip && k.none('线上已是最新版本')
     }
   })
 }
 
 export const createPage = (host, deploy = createStore(host)) => {
   const { s, busy, fresh } = deploy
-  const doing = j => j.state === 'asked' ? '等服务器换上，最多一分钟' : j.state === 'failed' ? `上次没成：${j.text}` : j.state !== 'fetch' ? '' : j.text ? `${j.text}，正在再试` : j.what === 'up' ? '正在从 GitHub 下载' : '马上开始'
+  const doing = j => j.state === 'asked' ? '等待服务器处理，最长 1 分钟' : j.state === 'failed' ? `上次失败：${j.text}` : j.state !== 'fetch' ? '' : j.text ? `${j.text}，正在重试` : j.what === 'up' ? '正在从 GitHub 下载' : '即将开始'
   return page('deploy', '网站上线', {
     load: deploy.load, fresh: true, enter: k => deploy.enter(k.say), leave: k => deploy.leave(k.say),
     view: k => {
       const { on, auto, online, builds, job, trouble } = s.box, now = fresh(), off = { disabled: busy() }
-      if (!on) return k.none('还没开，先在服务器的配置里写上两个文件夹')
+      if (!on) return k.none('未启用，请先在服务器配置中填写两个文件夹')
       return [
         h('ul', [
-          now && k.row(now.commit, now.title, `${ago(now.at)}做好，${size(now.size)}，还没上线`, [k.main('上线', () => deploy.up(now.commit), off)]),
-          k.row('now', online.title || '线上这版', online.at ? `${ago(online.at)}换上的` : online.place ? '不是从后台换的' : '还不知道是哪一版', [k.sure('back', '退回上一版', '文章不变，网站先显示上一版', '退回', deploy.back, off)])
+          now && k.row(now.commit, now.title, `构建于 ${ago(now.at)}，${size(now.size)}，未上线`, [k.main('上线', () => deploy.up(now.commit), off)]),
+          k.row('now', online.title || '当前线上版本', online.at ? `${ago(online.at)}上线` : online.place ? '非后台发布' : '版本未知', [k.sure('back', '回退到上一版本', '网站将显示上一版本，文章内容不变', '回退', deploy.back, off)])
         ]),
         h('p', { class: job?.state === 'failed' ? 'bad' : '', role: 'status' }, job ? doing(job) : ''),
         trouble && h('p', { class: 'bad' }, trouble),
-        !now && !busy() && !trouble && k.none(builds ? '没有新做好的' : '还没看过有没有新的，等一分钟'),
-        auto && k.none('新的做好就自动换上')
+        !now && !busy() && !trouble && k.none(builds ? '没有新版本' : '尚未检查更新，请等待 1 分钟'),
+        auto && k.none('新版本构建完成后自动上线')
       ]
     }
   })
@@ -56,7 +56,7 @@ export default host => {
   return deployPlugin({
     blocks: [
       { id: 'all', path: '/deploy', title: '网站上线', component: createPage(host, deploy), fits: ['page', 'settings'], perm: 'deploy:manage' },
-      { id: 'fresh', title: '新网站', component: createFresh(host, deploy), fits: ['posts.start', 'data.start', 'writing.start', 'home', 'notice', 'side'], at: ['posts.start', 'data.start', 'writing.start'], perm: 'deploy:manage', order: 30 }
+      { id: 'fresh', title: '网站更新', component: createFresh(host, deploy), fits: ['posts.start', 'data.start', 'writing.start', 'home', 'notice', 'side'], at: ['posts.start', 'data.start', 'writing.start'], perm: 'deploy:manage', order: 30 }
     ]
   })
 }

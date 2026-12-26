@@ -17,17 +17,17 @@ class Deploy(Plugin):
     title = "网站上线"
     tags = ("网站",)
     protocol = "0.1"
-    version = "0.1.6"
+    version = "0.1.7"
     project = "eavekit/eavekit-plugin-deploy"
     suggests = ("eavekit/eavekit-plugin-publish >=0.2,<0.3",)
     needs = ("step_up",)
     uses = ("github",)
     metadata = store.meta
-    permissions = (Permission("deploy:manage", "换上新网站、退回上一版", "网站"),)
+    permissions = (Permission("deploy:manage", "发布网站、回退版本", "网站"),)
     settings = (
-        Setting("deploy_out", "放包和条子的文件夹", "", "要能写，服务器上的脚本从这里拿。空着就是没开"),
-        Setting("deploy_status", "服务器写结果的文件夹", "", "这边只读"),
-        Setting("deploy_auto", "做好了就自动上线", False, "关着就要自己点"),
+        Setting("deploy_out", "网站包和请求文件夹", "", "需要写入权限，服务器脚本从这里读取。留空则不启用"),
+        Setting("deploy_status", "结果文件夹", "", "由服务器写入，后台只读"),
+        Setting("deploy_auto", "构建完成后自动上线", False, "关闭时需要手动上线"),
     )
     tasks = (Task("网站上线", "work", 1),)
     emits = ("deploy.asked",)
