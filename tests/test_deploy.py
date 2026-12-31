@@ -221,7 +221,7 @@ def leave(place, body: bytes):
     {"type": tarfile.SYMTYPE, "linkname": "/etc/passwd"}, {"type": tarfile.LNKTYPE, "linkname": "index.html"}, {"type": tarfile.FIFOTYPE}, {"mode": 0o4755}, {"mode": 0o2755},
 ])
 def test_server_does_not_trust_the_package(place, wrong):
-    assert "不该有" in leave(place, pack(extra=wrong))
+    assert "不允许的文件" in leave(place, pack(extra=wrong))
 
 
 @pytest.mark.parametrize("who", ["u", "u x", "1 2 3"])
@@ -232,11 +232,11 @@ def test_unpacked_too_big(place, who):
     piece = gzip.compress(bytes(10 << 20))
     it.size = 160 * (10 << 20)
     body = gzip.compress(it.tobuf(tarfile.GNU_FORMAT)) + piece * 160 + gzip.compress(bytes(1024))
-    assert len(body) < 3e6 and "不该有" in leave(place, body)
+    assert len(body) < 3e6 and "不允许的文件" in leave(place, body)
 
 
 def test_not_a_package(place):
-    assert "打不开" in leave(place, b"no" * 100)
+    assert "无法打开" in leave(place, b"no" * 100)
 
 
 def test_package_is_a_link(place):
