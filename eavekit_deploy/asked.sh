@@ -16,7 +16,7 @@ place() { now=$(readlink "$site/now" || true); [ "$now" = "$(cat "$status/now" 2
 place
 [ -f "$out/ask" ] || exit 0
 who=$(stat -c %u "$out") group=$(stat -c %g "$out")
-[ "$who" != 0 ] || { echo "$out 的主人不能是 root，要是后台用的账号" >&2; exit 1; }
+[ "$who" != 0 ] || { echo "$out 的所有者不能是 root，应为后台使用的账号" >&2; exit 1; }
 as() { if [ "$(id -u)" = 0 ]; then timeout 120 setpriv --reuid="$who" --regid="$group" --clear-groups "$@"; else timeout 120 "$@"; fi; }
 # 改名拿走，拿到了才做。后台等太久会把条子收回去，那样这里就拿不到，不会一边说没成一边又换了
 as mv -T "$out/ask" "$out/taken" 2>/dev/null || exit 0
@@ -33,12 +33,12 @@ hex "$job" 12 || exit 0
 pack=$status/.pack
 trap 'rm -f "$pack"' EXIT
 check() {
-  hex "${file%.tar.gz}" 40 && [ "$file" = "${file%.tar.gz}.tar.gz" ] || { echo '条子写得不对'; return 1; }
-  (umask 077; as head -c $((MOST + 1)) "$out/$file" > "$pack") || { echo '拿不到包'; return 1; }
-  [ "$(stat -c %s "$pack")" -le "$MOST" ] || { echo '包太大'; return 1; }
+  hex "${file%.tar.gz}" 40 && [ "$file" = "${file%.tar.gz}.tar.gz" ] || { echo '请求无法识别'; return 1; }
+  (umask 077; as head -c $((MOST + 1)) "$out/$file" > "$pack") || { echo '无法读取安装包'; return 1; }
+  [ "$(stat -c %s "$pack")" -le "$MOST" ] || { echo '安装包过大，未更新'; return 1; }
   # 用户名里能带空格，会把大小那一列挤开，所以只列编号
-  timeout 120 tar --numeric-owner -tvzf "$pack" > "$pack.list" 2>/dev/null || { rm -f "$pack.list"; echo '包打不开'; return 1; }
-  awk -v most=$((MOST * 5)) '!/^[-d][-r][-w][-x][-r][-w][-x][-r][-w][-x] / { bad = 1 } { n += $3 } END { exit bad || n > most }' "$pack.list" || { rm -f "$pack.list"; echo '包里有不该有的东西，没有换'; return 1; }
+  timeout 120 tar --numeric-owner -tvzf "$pack" > "$pack.list" 2>/dev/null || { rm -f "$pack.list"; echo '无法打开安装包，文件可能已损坏'; return 1; }
+  awk -v most=$((MOST * 5)) '!/^[-d][-r][-w][-x][-r][-w][-x][-r][-w][-x] / { bad = 1 } { n += $3 } END { exit bad || n > most }' "$pack.list" || { rm -f "$pack.list"; echo '安装包包含不允许的文件或解压后过大，未更新'; return 1; }
   rm -f "$pack.list"
 }
 if said=$(
@@ -46,7 +46,7 @@ if said=$(
   case $what in
     up) check && "$switch" up < "$pack" ;;
     back) "$switch" back ;;
-    *) echo '条子写得不对'; exit 1 ;;
+    *) echo '请求无法识别'; exit 1 ;;
   esac
 ); then good=ok; else good=bad; fi
 place

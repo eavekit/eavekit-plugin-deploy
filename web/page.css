@@ -3,6 +3,7 @@
 [data-plugin="deploy"] { --edge: var(--line, color-mix(in srgb, currentColor 22%, transparent)); --quiet: var(--soft, color-mix(in srgb, currentColor 72%, transparent)); max-width: 860px }
 [data-plugin="deploy"] :is(h2, h3) { margin: 0 0 12px; line-height: 1.3 }
 [data-plugin="deploy"] h3 { margin-top: 28px; font-size: 1.05em }
+[data-plugin="deploy"] h2.brief { font-size: 1.05em }
 [data-plugin="deploy"] p { margin: 0 0 12px }
 [data-plugin="deploy"] small { display: block; font-size: .875em; color: var(--quiet); overflow-wrap: anywhere }
 [data-plugin="deploy"] :is(button, input, select, textarea) { font: inherit; box-sizing: border-box; min-height: 44px; padding: 0 14px; color: inherit; background: var(--tile, transparent); border: 1px solid var(--edge); border-radius: var(--round, 6px) }
@@ -11,8 +12,11 @@
 [data-plugin="deploy"] :is(button.main, button[aria-pressed="true"]) { background: var(--sun, #b93520); color: var(--on-sun, #fff); border-color: transparent; font-weight: 600 }
 [data-plugin="deploy"] button:disabled { opacity: .5; cursor: not-allowed }
 [data-plugin="deploy"] :is(input, select, textarea) { width: 100%; min-width: 0 }
+[data-plugin="deploy"] textarea { padding: 10px 14px; line-height: 1.6; resize: vertical }
+[data-plugin="deploy"] input:is([type="checkbox"]) { width: 22px; min-height: 22px; margin: 0 8px 0 0; vertical-align: middle }
 [data-plugin="deploy"] label { display: block; margin: 0 0 12px }
 [data-plugin="deploy"] label > span { display: block; margin-bottom: 4px; font-size: .875em; color: var(--quiet) }
+[data-plugin="deploy"] .hint { margin: -8px 0 12px }
 [data-plugin="deploy"] nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px }
 [data-plugin="deploy"] ul { list-style: none; margin: 0; padding: 0 }
 [data-plugin="deploy"] li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--edge) }
@@ -24,6 +28,11 @@
 [data-plugin="deploy"] .good { color: var(--good, light-dark(#1d6b3a, #8fd6a5)) }
 [data-plugin="deploy"] .none { color: var(--quiet) }
 [data-plugin="deploy"] :is(.wrong, .said):empty { margin: 0 }
+[data-plugin="deploy"] summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none }
+[data-plugin="deploy"] summary::-webkit-details-marker { display: none }
+[data-plugin="deploy"] summary::before { content: "▸"; flex: none; width: 1em; margin-right: 4px; font-size: 1.25em; line-height: 1 }
+[data-plugin="deploy"] details[open] > summary::before { content: "▾" }
+/* 以上各插件相同，要改一起改 */
 [data-plugin="deploy"] .asks { margin: 0 0 16px; padding: 0 14px; border: 2px solid var(--sun, #b93520); border-radius: var(--round, 6px) }
 [data-plugin="deploy"] .asks li:first-child { border-top: 0 }
 }

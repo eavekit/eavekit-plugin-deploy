@@ -18,12 +18,12 @@ export const createStore = host => {
 /** 做好了还没上线的，放在文章页上面这些地方。没有新的就不出现 */
 export const createFresh = (host, deploy = createStore(host)) => {
   const { s, busy, fresh } = deploy
-  return page('deploy', '网站更新', {
+  return page('deploy', '网站上线', {
     small: true, load: deploy.load, fresh: true, every: 60e3, again: () => host.changed?.('/publish'), enter: k => deploy.enter(k.say), leave: k => deploy.leave(k.say),
     view: k => {
       const now = s.box.on && fresh(), { job } = s.box
-      if (s.box.on && busy()) return h('ul', { class: 'asks' }, k.row('job', job.what === 'up' ? '网站正在上线' : '网站正在回退', job.title || '上一版本'))
-      if (now) return h('ul', { class: 'asks' }, k.row(now.commit, '新版本待上线', now.title, [k.main('上线', () => deploy.up(now.commit))]))
+      if (s.box.on && busy()) return h('ul', { class: { asks: k.strip } }, k.row('job', job.what === 'up' ? '网站正在上线' : '网站正在回退', job.title || '上一版本'))
+      if (now) return h('ul', { class: { asks: k.strip } }, k.row(now.commit, '新版本待上线', now.title, [k.main('上线', () => deploy.up(now.commit))]))
       return !k.strip && k.none('线上已是最新版本')
     }
   })
@@ -44,7 +44,7 @@ export const createPage = (host, deploy = createStore(host)) => {
         ]),
         h('p', { class: job?.state === 'failed' ? 'bad' : '', role: 'status' }, job ? doing(job) : ''),
         trouble && h('p', { class: 'bad' }, trouble),
-        !now && !busy() && !trouble && k.none(builds ? '没有新版本' : '尚未检查更新，请等待 1 分钟'),
+        !now && !busy() && !trouble && k.none(builds ? '暂无新版本' : '尚未检查更新，请等待 1 分钟'),
         auto && k.none('新版本构建完成后自动上线')
       ]
     }
@@ -56,7 +56,7 @@ export default host => {
   return deployPlugin({
     blocks: [
       { id: 'all', path: '/deploy', title: '网站上线', component: createPage(host, deploy), fits: ['page', 'settings'], perm: 'deploy:manage' },
-      { id: 'fresh', title: '网站更新', component: createFresh(host, deploy), fits: ['posts.start', 'data.start', 'writing.start', 'home', 'notice', 'side'], at: ['posts.start', 'data.start', 'writing.start'], perm: 'deploy:manage', order: 30 }
+      { id: 'fresh', title: '网站上线', component: createFresh(host, deploy), fits: ['posts.start', 'data.start', 'writing.start', 'home', 'notice', 'side'], at: ['posts.start', 'data.start', 'writing.start'], perm: 'deploy:manage', order: 30 }
     ]
   })
 }

@@ -121,7 +121,7 @@ import deploy from 'eavekit-deploy-web/page.js'
 
 ## 升级记录
 
-### 0.1.7
+### 0.1.8
 
 各版本的更新内容、升级方法和能否回退，见 [CHANGELOG.md](CHANGELOG.md)。
 

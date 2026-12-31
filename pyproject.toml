@@ -1,6 +1,6 @@
 [project]
 name = "eavekit-deploy"
-version = "0.1.7+eave"  # 发版改这里、插件类里的 version、web/package.json、CHANGELOG.md 和 README.md 的升级记录，测试会核对
+version = "0.1.8+eave"  # 发版改这里、插件类里的 version、web/package.json、CHANGELOG.md 和 README.md 的升级记录，测试会核对
 description = "在后台发布网站新版本，支持回退"
 readme = "README.md"
 requires-python = ">=3.12"

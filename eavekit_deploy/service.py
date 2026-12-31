@@ -146,7 +146,7 @@ class Deploy:
             part.write_text(f"{it.what} {it.id} {file}\n", "utf-8")
             os.replace(part, self.out / "ask")
         except Exception as e:  # GitHub 那边抛的是发布插件自己的错，文字也能给人看
-            log.warning("上线没成：%s", type(e).__name__)
+            log.warning("网站上线失败：%s", type(e).__name__)
             text = str(e) if isinstance(e, Stuck) or hasattr(e, "status") else "无法写入上线文件夹" if isinstance(e, OSError) else "发生错误，请查看日志"
             now = self._current("asked") or it  # 已经记成留了条子、却没放进去
             self._mark(now, tries=it.tries + 1, text=text[:300], state="failed" if it.tries + 1 >= TRIES else "fetch")
