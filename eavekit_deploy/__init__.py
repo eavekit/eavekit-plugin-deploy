@@ -17,7 +17,7 @@ class Deploy(Plugin):
     title = "网站上线"
     tags = ("网站",)
     protocol = "0.1"
-    version = "0.1.7"
+    version = "0.1.8"
     project = "eavekit/eavekit-plugin-deploy"
     suggests = ("eavekit/eavekit-plugin-publish >=0.2,<0.3",)
     needs = ("step_up",)
@@ -52,7 +52,7 @@ class Deploy(Plugin):
         host, api = self.kit.host, APIRouter(prefix="/deploy")
 
         def go(db, me, request, what, commit=""):
-            host.step_up(db, request, me, "换网站")
+            host.step_up(db, request, me, "网站上线")
             self.deploy.start(db, what, commit)
             host.audit(db, me, f"deploy.{what}", commit[:7])
             self.kit.after(db, "deploy.asked")

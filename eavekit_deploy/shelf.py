@@ -75,19 +75,19 @@ def fetch(github, build: Build, folder: Path) -> str:
             while block := coming.read(1 << 18):
                 got += len(block)
                 if time.monotonic() > end:
-                    raise Stuck("下载太慢，先停了")
+                    raise Stuck("下载超时，已停止。请检查服务器到 GitHub 的网络后重试")
                 if got > build.size:
-                    raise Stuck("下载到的比说的大")
+                    raise Stuck("下载的文件大小与仓库不一致，已停止")
                 done.update(block)
                 f.write(block)
         if got != build.size:
-            raise Stuck("没下完就断了")
+            raise Stuck("下载中断，文件不完整")
         if f"sha256:{done.hexdigest()}" != build.digest:
             raise Stuck("下载的文件与仓库不一致")
         name = f"{build.commit}.tar.gz"
         os.replace(part, folder / name)
         return name
     except (OSError, urllib.error.URLError) as e:
-        raise Stuck("从 GitHub 下载断了") from e
+        raise Stuck("从 GitHub 下载失败，连接已断开") from e
     finally:
         part.unlink(missing_ok=True)

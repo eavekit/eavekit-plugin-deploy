@@ -281,7 +281,7 @@ def test_too_slow(place, monkeypatch):
     place.deploy.work()
     place.up(a)
     place.deploy.work()
-    assert "太慢" in place.look()["job"]["text"] and not list((place.folder / "out").iterdir())
+    assert "下载超时" in place.look()["job"]["text"] and not list((place.folder / "out").iterdir())
 
 
 def test_not_set_up(place):
