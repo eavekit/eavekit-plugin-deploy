@@ -13,6 +13,7 @@
 ## 做什么
 
 用于静态网站，在后台发布新版本，也可以回退到上一个版本。
+- 界面支持简体中文和英文。
 
 1. 仓库的自动检查构建网站，打包为 `site.tar.gz`，放进该仓库的 Release。
 2. 后台列出新版本。点击“上线”后，后台下载安装包并核对哈希，放入指定文件夹，同时写入请求文件。
@@ -28,7 +29,7 @@
 
 ## 安装和开关
 
-需要协议 0.1，支持 SQLite、PostgreSQL、MySQL 和 MariaDB，创建插件时无需参数。
+需要协议 0.1、框架 0.1.32，支持 SQLite、PostgreSQL、MySQL 和 MariaDB，创建插件时无需参数。
 
 ```python
 kit = Kit(Site(), [Publish(), Deploy()])
