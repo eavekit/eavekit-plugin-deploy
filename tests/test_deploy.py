@@ -307,3 +307,24 @@ def test_needs_permission(place):
     assert place.client.get("/deploy", headers={"x-can": ""}).status_code == 403
     with place.site.session() as db:
         assert db.execute(select(store.job)).all() == []
+
+
+def test_in_english(place):
+    """存的是中文，英文放在旁边。服务器脚本写回来的几句也认得。"""
+    place.site.languages = ("zh-CN", "en")
+    def said():
+        return [place.client.get("/deploy", headers={"accept-language": x}).json()["job"]["text"] for x in ("zh-CN", "en")]
+    a = place.hub.add("a", digest="sha256:" + "0" * 64)
+    place.deploy.work()
+    place.up(a)
+    for _ in range(3):
+        place.deploy.work()
+    assert said() == ["下载的文件与仓库不一致", "The downloaded file doesn't match the repository"]
+    with place.site.session() as db:
+        found = place.kit.plugins[0].checks(db)["deploy job"]
+    assert found.to("en") == "Couldn't deploy the site: The downloaded file doesn't match the repository"
+    b = place.hub.add("b", body=b"not a package")
+    place.deploy.work()
+    place.up(b)
+    place.round()
+    assert said() == ["无法打开安装包，文件可能已损坏", "Couldn't open the package. The file may be damaged"]

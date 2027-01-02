@@ -12,6 +12,8 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .text import T
+
 TAG = re.compile(r"site-([0-9a-f]{40})")
 FILE = "site.tar.gz"
 MOST = 300_000_000  # 再大就不下了，asked.sh 里也有一个
@@ -57,16 +59,16 @@ def _open(github, asset: int):
         to = e.headers.get("Location", "")
         e.close()
         if e.code not in (301, 302, 303, 307, 308) or urlsplit(to).scheme not in ("https", urlsplit(github.api).scheme):
-            raise Stuck(f"GitHub 拒绝下载网站包，状态码 {e.code}") from None
+            raise Stuck(T("fetch.code", code=e.code)) from None
         return stay.open(urllib.request.Request(to, headers={"User-Agent": "eavekit-deploy"}), timeout=30)
 
 
 def fetch(github, build: Build, folder: Path) -> str:
     """下载到 folder，哈希对上才算数，返回文件名。以前下的都清掉。"""
     if not build.digest.startswith("sha256:"):
-        raise Stuck("网站包缺少哈希，无法校验")
+        raise Stuck(T("fetch.hash"))
     if build.size > MOST or build.size * 1.2 > shutil.disk_usage(folder).free:
-        raise Stuck("网站包过大或磁盘空间不足")
+        raise Stuck(T("fetch.large"))
     for old in (*folder.glob("*.tar.gz"), *folder.glob("*.part")):
         old.unlink(missing_ok=True)
     part, done, got, end = folder / f"{build.commit}.part", hashlib.sha256(), 0, time.monotonic() + LONG
@@ -75,19 +77,19 @@ def fetch(github, build: Build, folder: Path) -> str:
             while block := coming.read(1 << 18):
                 got += len(block)
                 if time.monotonic() > end:
-                    raise Stuck("下载超时，已停止。请检查服务器到 GitHub 的网络后重试")
+                    raise Stuck(T("fetch.slow"))
                 if got > build.size:
-                    raise Stuck("下载的文件大小与仓库不一致，已停止")
+                    raise Stuck(T("fetch.size"))
                 done.update(block)
                 f.write(block)
         if got != build.size:
-            raise Stuck("下载中断，文件不完整")
+            raise Stuck(T("fetch.cut"))
         if f"sha256:{done.hexdigest()}" != build.digest:
-            raise Stuck("下载的文件与仓库不一致")
+            raise Stuck(T("fetch.differs"))
         name = f"{build.commit}.tar.gz"
         os.replace(part, folder / name)
         return name
     except (OSError, urllib.error.URLError) as e:
-        raise Stuck("从 GitHub 下载失败，连接已断开") from e
+        raise Stuck(T("fetch.lost")) from e
     finally:
         part.unlink(missing_ok=True)

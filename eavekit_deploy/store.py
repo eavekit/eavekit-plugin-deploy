@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, Column, Integer, MetaData, String, Table
+from sqlalchemy import BigInteger, Column, Integer, MetaData, String, Table, Text
 
 meta = MetaData()
 # 上线和退回，每次一行。时间是毫秒
@@ -10,6 +10,7 @@ job = Table(
     Column("title", String(200), nullable=False),
     Column("state", String(8), nullable=False),  # fetch 等着下载，asked 等服务器换，done 好了，failed 没成
     Column("text", String(300), nullable=False),
+    Column("said", Text),  # text 的其他语言，{语言: 文字} 的 JSON。旧版不看
     Column("place", String(200), nullable=False),  # 换好以后服务器上的位置，用来认出线上是哪一版
     Column("tries", Integer, nullable=False),
     Column("at", BigInteger, nullable=False), Column("ended", BigInteger),

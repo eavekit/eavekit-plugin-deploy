@@ -1,10 +1,11 @@
 """网站上线。看有哪些在 shelf.py，每一步在 service.py，服务器上换的是 asked.sh。声明和接线放这里。"""
 
-from eavekit import Permission, Plugin, Setting, Task
+from eavekit import Permission, Plugin, Setting, Task, i18n
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import service, store
+from .text import T
 
 
 class Up(BaseModel):
@@ -23,13 +24,13 @@ class Deploy(Plugin):
     needs = ("step_up",)
     uses = ("github",)
     metadata = store.meta
-    permissions = (Permission("deploy:manage", "发布网站、回退版本", "网站"),)
+    permissions = (Permission("deploy:manage", T("perm.manage"), T("plugin.title")),)
     settings = (
-        Setting("deploy_out", "网站包和请求文件夹", "", "需要写入权限，服务器脚本从这里读取。留空则不启用"),
-        Setting("deploy_status", "结果文件夹", "", "由服务器写入，后台只读"),
-        Setting("deploy_auto", "构建完成后自动上线", False, "关闭时需要手动上线"),
+        Setting("deploy_out", T("set.out"), "", T("set.out.help")),
+        Setting("deploy_status", T("set.status"), "", T("set.status.help")),
+        Setting("deploy_auto", T("set.auto"), False, T("set.auto.help")),
     )
-    tasks = (Task("网站上线", "work", 1),)
+    tasks = (Task("网站上线", "work", 1, title=T("plugin.title")),)
     emits = ("deploy.asked",)
     after = {"deploy.asked": "soon"}
     slots = {"monitor.checks": "checks"}
@@ -39,7 +40,7 @@ class Deploy(Plugin):
 
     def soon(self, db):
         """马上叫醒定时任务。不在这里直接做：下载慢，会堵住别的插件提交后的事。"""
-        self.kit.wake("网站上线")
+        self.kit.wake("网站上线")  # i18n: 定时任务的名字
 
     def work(self, db):
         self.kit.host.release(db)  # 下载要好一会儿，先把数据库连接还掉
@@ -52,17 +53,17 @@ class Deploy(Plugin):
         host, api = self.kit.host, APIRouter(prefix="/deploy")
 
         def go(db, me, request, what, commit=""):
-            host.step_up(db, request, me, "网站上线")
+            host.step_up(db, request, me, T("plugin.title"))
             self.deploy.start(db, what, commit)
             host.audit(db, me, f"deploy.{what}", commit[:7])
             self.kit.after(db, "deploy.asked")
             db.commit()
-            return self.deploy.look(db)
+            return i18n.local(self.deploy.look(db))
 
         @api.get("")
         def look(me=host.user("deploy:manage"), db=host.db()):
             """线上是哪一版，有哪些做好的，正在做什么"""
-            return self.deploy.look(db)
+            return i18n.local(self.deploy.look(db))
 
         @api.post("/up")
         def up(body: Up, request: Request, me=host.user("deploy:manage"), db=host.db()):
